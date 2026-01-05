@@ -24,15 +24,11 @@ export class JwtAuthGuard implements CanActivate {
     const token = this.extractTokenOptional(request);
 
     if (token) {
-      try {
-        const payload = this.tokenService.verifyToken(token);
-        const user = await this.authService.validateUser(payload.sub);
+      const payload = this.tokenService.verifyToken(token);
+      const user = await this.authService.validateUser(payload.sub);
 
-        if (user) {
-          request.user = user;
-        }
-      } catch (error) {
-        // Token invalid, continue without user
+      if (user) {
+        request.user = user;
       }
     }
 
@@ -69,4 +65,3 @@ export class JwtAuthGuard implements CanActivate {
     return token;
   }
 }
-
