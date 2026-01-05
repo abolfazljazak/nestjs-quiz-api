@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from '../users/users.module';
 import { AuthModule } from '../auth/auth.module';
+import { QuizModule } from '../quiz/quiz.module';
 import { databaseConfig } from '../../config/database.config';
 
 @Module({
@@ -13,6 +14,7 @@ import { databaseConfig } from '../../config/database.config';
     TypeOrmModule.forRoot(databaseConfig()),
     UsersModule,
     AuthModule,
+    QuizModule,
   ],
 })
 export class AppModule {}

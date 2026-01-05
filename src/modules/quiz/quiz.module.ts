@@ -1,0 +1,22 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { QuizService } from './quiz.service';
+import { QuizController } from './quiz.controller';
+import { QuizEntity } from './entities/quiz.entity';
+import { AnswerEntity } from './entities/answer.entity';
+import { UserQuizEntity } from './entities/user-quiz.entity';
+import { UsersModule } from '../users/users.module';
+import { AuthModule } from '../auth/auth.module';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([QuizEntity, AnswerEntity, UserQuizEntity]),
+    UsersModule,
+    AuthModule,
+  ],
+  controllers: [QuizController],
+  providers: [QuizService],
+  exports: [QuizService],
+})
+export class QuizModule {}
+
