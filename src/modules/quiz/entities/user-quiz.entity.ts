@@ -37,6 +37,9 @@ export class UserQuizEntity {
   @Column({ name: 'is_correct', type: 'boolean', default: false })
   isCorrect: boolean;
 
+  @Column({ type: 'simple-array', nullable: true, name: 'purchased_hint_ids' })
+  purchasedHintIds: string[] | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

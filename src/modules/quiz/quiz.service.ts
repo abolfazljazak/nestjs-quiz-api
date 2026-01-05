@@ -9,7 +9,9 @@ import { Repository, DataSource } from 'typeorm';
 import { QuizEntity } from './entities/quiz.entity';
 import { AnswerEntity } from './entities/answer.entity';
 import { UserQuizEntity } from './entities/user-quiz.entity';
-import { CreateQuizDto, UpdateQuizDto, AnswerQuizDto } from './dto/quiz.dto';
+import { HintEntity } from './entities/hint.entity';
+import { UserResourceEntity } from './entities/user-resource.entity';
+import { CreateQuizDto, UpdateQuizDto, AnswerQuizDto, BuyHintResponseDto } from './dto/quiz.dto';
 
 @Injectable()
 export class QuizService {
@@ -20,6 +22,10 @@ export class QuizService {
     private readonly answerRepository: Repository<AnswerEntity>,
     @InjectRepository(UserQuizEntity)
     private readonly userQuizRepository: Repository<UserQuizEntity>,
+    @InjectRepository(HintEntity)
+    private readonly hintRepository: Repository<HintEntity>,
+    @InjectRepository(UserResourceEntity)
+    private readonly userResourceRepository: Repository<UserResourceEntity>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -97,7 +103,7 @@ export class QuizService {
   async findOne(id: string, userId?: string): Promise<QuizEntity> {
     const quiz = await this.quizRepository.findOne({
       where: { id },
-      relations: ['answers', 'owner'],
+      relations: ['answers', 'hints', 'owner'],
     });
 
     if (!quiz) {
@@ -109,6 +115,28 @@ export class QuizService {
         const { isCorrect, ...answerWithoutCorrect } = answer;
         return answerWithoutCorrect as AnswerEntity;
       });
+
+      const userQuiz = await this.userQuizRepository.findOne({
+        where: { userId, quizId: id },
+      });
+
+      if (quiz.hints && quiz.hints.length > 0) {
+        if (userQuiz?.purchasedHintIds && userQuiz.purchasedHintIds.length > 0) {
+          quiz.hints = quiz.hints.map((hint) => {
+            const isPurchased = userQuiz.purchasedHintIds?.includes(hint.id);
+            if (!isPurchased) {
+              const { text, ...hintWithoutText } = hint;
+              return { ...hintWithoutText, text: null } as any;
+            }
+            return hint;
+          });
+        } else {
+          quiz.hints = quiz.hints.map((hint) => {
+            const { text, ...hintWithoutText } = hint;
+            return { ...hintWithoutText, text: null } as any;
+          });
+        }
+      }
     }
 
     return quiz;
@@ -250,6 +278,92 @@ export class QuizService {
       result: isCorrect,
       message: isCorrect ? 'Your answer is correct' : 'Your answer is incorrect',
     };
+  }
+
+  async buyHint(quizId: string, hintId: string, userId: string): Promise<BuyHintResponseDto> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+      relations: ['hints'],
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    if (!quiz.hints || quiz.hints.length === 0) {
+      throw new NotFoundException('No hints available for this quiz');
+    }
+
+    const hint = quiz.hints.find((h) => h.id === hintId);
+    if (!hint) {
+      throw new NotFoundException('Hint not found');
+    }
+
+    let userQuiz = await this.userQuizRepository.findOne({
+      where: { userId, quizId },
+    });
+
+    if (!userQuiz) {
+      userQuiz = this.userQuizRepository.create({
+        userId,
+        quizId,
+        tryCount: 0,
+        isCorrect: false,
+        purchasedHintIds: [],
+      });
+    }
+
+    if (userQuiz.purchasedHintIds?.includes(hintId)) {
+      throw new ConflictException('Hint already purchased');
+    }
+
+    if (hint.amount <= 0) {
+      throw new BadRequestException('Invalid hint price');
+    }
+
+    let userResource = await this.userResourceRepository.findOne({
+      where: { userId, resourceType: hint.resourceType },
+    });
+
+    if (!userResource) {
+      userResource = this.userResourceRepository.create({
+        userId,
+        resourceType: hint.resourceType,
+        amount: 0,
+      });
+    }
+
+    if (userResource.amount < hint.amount) {
+      throw new BadRequestException('Insufficient resources');
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      userResource.amount -= hint.amount;
+      await queryRunner.manager.save(userResource);
+
+      if (!userQuiz.purchasedHintIds) {
+        userQuiz.purchasedHintIds = [];
+      }
+      userQuiz.purchasedHintIds.push(hintId);
+      await queryRunner.manager.save(userQuiz);
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Hint purchased successfully',
+        hintText: hint.text,
+        remainingAmount: userResource.amount,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
 

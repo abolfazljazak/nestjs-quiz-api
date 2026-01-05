@@ -112,3 +112,14 @@ export class AnswerResponseDto {
   message: string;
 }
 
+export class BuyHintResponseDto {
+  @ApiProperty({ example: 'Hint purchased successfully' })
+  message: string;
+
+  @ApiProperty({ example: 'This is the hint text' })
+  hintText: string;
+
+  @ApiProperty({ example: 50 })
+  remainingAmount: number;
+}
+

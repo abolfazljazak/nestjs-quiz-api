@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { QuizService } from './quiz.service';
-import { CreateQuizDto, UpdateQuizDto, AnswerQuizDto, AnswerResponseDto } from './dto/quiz.dto';
+import { CreateQuizDto, UpdateQuizDto, AnswerQuizDto, AnswerResponseDto, BuyHintResponseDto } from './dto/quiz.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RoleGuard } from '../auth/guards/role.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -92,6 +92,21 @@ export class QuizController {
     @CurrentUser() user: UserEntity,
   ): Promise<AnswerResponseDto> {
     return this.quizService.answerQuiz(id, answerDto, user.id);
+  }
+
+  @Post(':id/buy-hint/:hintId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('Authorization')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Buy hint' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'hintId', type: 'string', format: 'uuid' })
+  async buyHint(
+    @Param('id') id: string,
+    @Param('hintId') hintId: string,
+    @CurrentUser() user: UserEntity,
+  ): Promise<BuyHintResponseDto> {
+    return this.quizService.buyHint(id, hintId, user.id);
   }
 }
 

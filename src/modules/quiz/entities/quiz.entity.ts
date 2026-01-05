@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { AnswerEntity } from './answer.entity';
+import { HintEntity } from './hint.entity';
 import { UserEntity } from '../../users/entities/user.entity';
 
 @Entity('quizzes')
@@ -42,6 +43,11 @@ export class QuizEntity {
     cascade: true,
   })
   answers: AnswerEntity[];
+
+  @OneToMany(() => HintEntity, (hint) => hint.quiz, {
+    cascade: true,
+  })
+  hints: HintEntity[];
 
   @CreateDateColumn()
   createdAt: Date;
