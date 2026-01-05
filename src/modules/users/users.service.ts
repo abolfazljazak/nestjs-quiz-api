@@ -64,9 +64,11 @@ export class UsersService {
   }
 
   async findByUsername(username: string): Promise<UserEntity | null> {
-    return await this.userRepository.findOne({
-      where: { username },
-    });
+    return await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.username = :username', { username })
+      .getOne();
   }
 
   async delete(id: string): Promise<void> {

@@ -17,7 +17,7 @@ export class UserEntity {
   @Index()
   username: string;
 
-  @Column()
+  @Column({ select: false })
   password: string;
 
   @Column({
