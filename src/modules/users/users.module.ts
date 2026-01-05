@@ -1,7 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
+import { AdminUserController } from './admin-user.controller';
 import { UserEntity } from './entities/user.entity';
 import { AuthModule } from '../auth/auth.module';
 
@@ -10,7 +10,7 @@ import { AuthModule } from '../auth/auth.module';
     TypeOrmModule.forFeature([UserEntity]),
     forwardRef(() => AuthModule),
   ],
-  controllers: [UsersController],
+  controllers: [AdminUserController],
   providers: [UsersService],
   exports: [UsersService],
 })

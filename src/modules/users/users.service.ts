@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as argon2 from 'argon2';
-import { CreateUserDto } from './dto/user.dto';
+import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
 import { UserEntity } from './entities/user.entity';
 import { UserRole } from './enums/user-role.enum';
 
@@ -69,6 +69,39 @@ export class UsersService {
       .addSelect('user.password')
       .where('user.username = :username', { username })
       .getOne();
+  }
+
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<UserEntity> {
+    const user = await this.userRepository.findOne({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (updateUserDto.username) {
+      const existingUser = await this.userRepository.findOne({
+        where: { username: updateUserDto.username },
+      });
+
+      if (existingUser && existingUser.id !== id) {
+        throw new ConflictException('Username already exists');
+      }
+
+      user.username = updateUserDto.username;
+    }
+
+    if (updateUserDto.password) {
+      user.password = await argon2.hash(updateUserDto.password);
+    }
+
+    if (updateUserDto.role) {
+      user.role = updateUserDto.role;
+    }
+
+    const updatedUser = await this.userRepository.save(user);
+
+    const { password: _, ...userWithoutPassword } = updatedUser;
+    return userWithoutPassword as UserEntity;
   }
 
   async delete(id: string): Promise<void> {

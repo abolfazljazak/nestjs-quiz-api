@@ -40,3 +40,34 @@ export class CreateUserDto {
   role?: UserRole;
 }
 
+export class UpdateUserDto {
+  @ApiPropertyOptional({
+    description: 'Username',
+    example: 'john_doe',
+    minLength: 3,
+  })
+  @IsString()
+  @IsOptional()
+  @MinLength(3)
+  username?: string;
+
+  @ApiPropertyOptional({
+    description: 'Password',
+    example: 'password123',
+    minLength: 6,
+  })
+  @IsString()
+  @IsOptional()
+  @MinLength(6)
+  password?: string;
+
+  @ApiPropertyOptional({
+    description: 'User role',
+    enum: UserRole,
+    example: UserRole.USER,
+  })
+  @IsEnum(UserRole)
+  @IsOptional()
+  role?: UserRole;
+}
+
