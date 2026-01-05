@@ -40,6 +40,9 @@ export class UserQuizEntity {
   @Column({ type: 'simple-array', nullable: true, name: 'purchased_hint_ids' })
   purchasedHintIds: string[] | null;
 
+  @Column({ type: 'timestamp', nullable: true, name: 'started_at' })
+  startedAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

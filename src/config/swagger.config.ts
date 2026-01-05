@@ -36,6 +36,8 @@ export function setupSwagger(app: INestApplication): void {
   SwaggerModule.setup('api', app, siteDocument, {
     swaggerOptions: {
       persistAuthorization: true,
+      tagsSorter: 'alpha',
+      operationsSorter: 'alpha',
     },
   });
 
@@ -73,6 +75,8 @@ export function setupSwagger(app: INestApplication): void {
   SwaggerModule.setup('api/admin', app, adminDocument, {
     swaggerOptions: {
       persistAuthorization: true,
+      tagsSorter: 'alpha',
+      operationsSorter: 'alpha',
     },
   });
 }

@@ -151,9 +151,23 @@ export class QuizService {
       return answerWithoutCorrect as AnswerEntity;
     });
 
-    const userQuiz = await this.userQuizRepository.findOne({
+    let userQuiz = await this.userQuizRepository.findOne({
       where: { userId, quizId: id },
     });
+
+    if (!userQuiz) {
+      userQuiz = this.userQuizRepository.create({
+        userId,
+        quizId: id,
+        tryCount: 0,
+        isCorrect: false,
+        startedAt: new Date(),
+      });
+      await this.userQuizRepository.save(userQuiz);
+    } else if (!userQuiz.startedAt) {
+      userQuiz.startedAt = new Date();
+      await this.userQuizRepository.save(userQuiz);
+    }
 
     if (quiz.hints && quiz.hints.length > 0) {
       if (userQuiz?.purchasedHintIds && userQuiz.purchasedHintIds.length > 0) {
@@ -290,6 +304,7 @@ export class QuizService {
         quizId,
         tryCount: 0,
         isCorrect: false,
+        startedAt: new Date(),
       });
     }
 
@@ -299,6 +314,13 @@ export class QuizService {
 
     if (quiz.maxTryCount && userQuiz.tryCount >= quiz.maxTryCount) {
       throw new ConflictException('Maximum try count reached');
+    }
+
+    if (quiz.time && userQuiz.startedAt) {
+      const elapsedTime = Math.floor((new Date().getTime() - userQuiz.startedAt.getTime()) / 1000);
+      if (elapsedTime > quiz.time) {
+        throw new ConflictException('Time limit exceeded');
+      }
     }
 
     const selectedAnswer = quiz.answers.find((answer) => answer.id === answerDto.answerId);
