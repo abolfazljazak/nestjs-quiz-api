@@ -1,98 +1,329 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Quiz API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A RESTful API for managing quizzes, questions, answers, and hints built with NestJS, TypeORM, and PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- 🔐 JWT Authentication
+- 👥 User Role Management (Admin/User)
+- 📝 Quiz Management (CRUD)
+- 💡 Hint System with Resource Management
+- ⏱️ Time and Attempt Limits
+- 📚 Swagger Documentation (Separate for Admin and User)
+- 🐳 Docker Support
+- ✅ Input Validation
+- 🛡️ Error Handling
+- 📊 Standardized API Responses
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Project setup
+- Node.js (v20 or higher)
+- pnpm (or npm/yarn)
+- PostgreSQL (v16 or higher)
+- Docker & Docker Compose (optional)
 
+## Installation
+
+### Option 1: Local Development (Without Docker)
+
+1. **Clone the repository**
 ```bash
-$ pnpm install
+git clone <repository-url>
+cd quiz
 ```
 
-## Compile and run the project
-
+2. **Install dependencies**
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+pnpm install
 ```
 
-## Run tests
-
+3. **Create environment file**
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+4. **Configure environment variables**
+Edit `.env` file with your configuration:
+```env
+# Application
+PORT=3000
+NODE_ENV=development
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+# Database
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=quiz
+DB_LOGGING=false
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+# JWT
+JWT_SECRET=your-secret-key-here
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+5. **Start PostgreSQL database**
+Make sure PostgreSQL is running on your machine.
 
-## Resources
+6. **Run database migrations**
+The application uses TypeORM synchronize in development mode, so tables will be created automatically.
 
-Check out a few resources that may come in handy when working with NestJS:
+7. **Start the application**
+```bash
+# Development mode (with hot reload)
+pnpm run start:dev
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+# Production mode
+pnpm run build
+pnpm run start:prod
+```
 
-## Support
+### Option 2: Docker (Recommended)
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+1. **Create environment file**
+```bash
+cp .env.example .env
+```
 
-## Stay in touch
+2. **Edit `.env` file** with your configuration (see above)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+3. **Start services**
+```bash
+docker-compose up -d
+```
+
+This will start:
+- PostgreSQL database
+- NestJS application
+
+4. **View logs**
+```bash
+# Application logs
+docker-compose logs -f app
+
+# Database logs
+docker-compose logs -f postgres
+```
+
+## Available Scripts
+
+```bash
+# Development
+pnpm run start:dev    # Start in watch mode
+
+# Production
+pnpm run build        # Build the project
+pnpm run start:prod   # Start in production mode
+
+# Testing
+pnpm run test         # Run unit tests
+pnpm run test:e2e     # Run e2e tests
+pnpm run test:cov     # Run tests with coverage
+
+# Code Quality
+pnpm run lint         # Run ESLint
+pnpm run format       # Format code with Prettier
+```
+
+## Docker Commands
+
+```bash
+# Start services
+docker-compose up -d
+
+# Stop services
+docker-compose down
+
+# Rebuild after changes
+docker-compose up -d --build
+
+# Remove volumes (clean database)
+docker-compose down -v
+
+# View logs
+docker-compose logs -f app
+docker-compose logs -f postgres
+```
+
+## Access Points
+
+- **API Base URL**: http://localhost:3000
+- **Swagger (User/Public)**: http://localhost:3000/api
+- **Swagger (Admin)**: http://localhost:3000/api/admin
+- **PostgreSQL**: localhost:5432
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Application port | `3000` |
+| `NODE_ENV` | Environment (development/production) | `development` |
+| `DB_HOST` | Database host | `localhost` |
+| `DB_PORT` | Database port | `5432` |
+| `DB_USERNAME` | Database username | `postgres` |
+| `DB_PASSWORD` | Database password | `postgres` |
+| `DB_NAME` | Database name | `quiz` |
+| `DB_LOGGING` | Enable SQL logging | `false` |
+| `JWT_SECRET` | JWT secret key | **Required** |
+
+## API Endpoints
+
+### Authentication
+- `POST /auth/register` - Register new user
+- `POST /auth/login` - Login user
+- `GET /auth/me` - Get current user (Protected)
+
+### Quiz (User/Public)
+- `GET /quiz` - Get all quizzes (Public)
+- `GET /quiz/:id` - Get quiz by ID (Protected)
+- `POST /quiz/:id/answer` - Answer quiz (Protected)
+- `POST /quiz/:id/buy-hint/:hintId` - Buy hint (Protected)
+
+### Quiz Admin
+- `POST /admin/quiz` - Create quiz (Admin)
+- `GET /admin/quiz` - Get all quizzes (Admin)
+- `GET /admin/quiz/:id` - Get quiz by ID (Admin)
+- `PUT /admin/quiz/:id` - Update quiz (Admin)
+- `DELETE /admin/quiz/:id` - Delete quiz (Admin)
+- `POST /admin/quiz/:id/hints` - Create hint (Admin)
+- `GET /admin/quiz/:id/hints` - Get all hints (Admin)
+- `GET /admin/quiz/:id/hints/:hintId` - Get hint by ID (Admin)
+- `PUT /admin/quiz/:id/hints/:hintId` - Update hint (Admin)
+- `DELETE /admin/quiz/:id/hints/:hintId` - Delete hint (Admin)
+
+### Users Admin
+- `POST /admin/users` - Create user (Admin)
+- `GET /admin/users` - Get all users (Admin)
+- `GET /admin/users/:id` - Get user by ID (Admin)
+- `PUT /admin/users/:id` - Update user (Admin)
+- `DELETE /admin/users/:id` - Delete user (Admin)
+
+## Project Structure
+
+```
+src/
+├── common/              # Shared utilities
+│   ├── decorators/      # Custom decorators
+│   ├── filters/         # Exception filters
+│   ├── interceptors/    # Response interceptors
+│   └── middleware/      # Custom middleware
+├── config/              # Configuration files
+│   ├── database.config.ts
+│   └── swagger.config.ts
+├── modules/
+│   ├── app/             # App module
+│   ├── auth/            # Authentication module
+│   ├── quiz/            # Quiz module
+│   └── users/           # Users module
+└── main.ts              # Application entry point
+```
+
+## Authentication
+
+The API uses JWT (JSON Web Tokens) for authentication. After registering or logging in, you'll receive an access token that should be included in subsequent requests:
+
+```
+Authorization: Bearer <your-token>
+```
+
+## User Roles
+
+- **USER**: Can view quizzes, answer questions, and buy hints
+- **ADMIN**: Full access including quiz and user management
+
+## Features Explained
+
+### Quiz System
+- Quizzes can have time limits and maximum attempt counts
+- Users can purchase hints using resources (coins, gems, points)
+- Answers are validated and user progress is tracked
+
+### Hint System
+- Hints can be purchased with different resource types
+- Purchased hints are stored in user quiz records
+- Unpurchased hints show metadata but hide the hint text
+
+### Time Control
+- When a user views a quiz, the start time is recorded
+- Time limit is enforced when submitting answers
+- Users cannot answer after the time limit expires
+
+### Resource Management
+- Users have resources (coins, gems, points)
+- Hints cost specific amounts of specific resources
+- Resources are deducted when purchasing hints
+
+## Testing
+
+### Using Swagger
+1. Open http://localhost:3000/api (for user endpoints)
+2. Open http://localhost:3000/api/admin (for admin endpoints)
+3. Register/Login to get a JWT token
+4. Click "Authorize" and enter your token
+5. Test endpoints directly from Swagger UI
+
+### Using Postman/curl
+1. Register or login to get a token
+2. Include token in headers: `Authorization: Bearer <token>`
+3. Make requests to endpoints
+
+## Error Handling
+
+All errors follow a standardized format:
+```json
+{
+  "statusCode": 400,
+  "timestamp": "2024-01-01T12:00:00.000Z",
+  "path": "/quiz/123",
+  "method": "POST",
+  "message": "Error message",
+  "error": "Bad Request"
+}
+```
+
+## Response Format
+
+All successful responses follow a standardized format:
+```json
+{
+  "statusCode": 200,
+  "message": "Success",
+  "data": {...},
+  "timestamp": "2024-01-01T12:00:00.000Z"
+}
+```
+
+## Database
+
+The application uses PostgreSQL with TypeORM. In development mode, `synchronize` is enabled, which automatically creates/updates database schema. **Disable this in production** and use migrations instead.
+
+## Security Notes
+
+- Passwords are hashed using Argon2
+- JWT tokens expire after 24 hours
+- Input validation is enforced on all endpoints
+- Role-based access control (RBAC) is implemented
+- SQL injection protection via TypeORM
+
+## Troubleshooting
+
+### Database Connection Issues
+- Ensure PostgreSQL is running
+- Check database credentials in `.env`
+- Verify database exists
+
+### Port Already in Use
+- Change `PORT` in `.env`
+- Or stop the process using port 3000
+
+### Docker Issues
+- Ensure Docker is running
+- Check logs: `docker-compose logs -f app`
+- Rebuild: `docker-compose up -d --build`
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED
+
+## Support
+
+For issues and questions, please open an issue in the repository.
