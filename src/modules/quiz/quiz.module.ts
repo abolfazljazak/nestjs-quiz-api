@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { QuizService } from './quiz.service';
 import { QuizController } from './quiz.controller';
+import { QuizAdminController } from './quiz-admin.controller';
 import { QuizEntity } from './entities/quiz.entity';
 import { AnswerEntity } from './entities/answer.entity';
 import { UserQuizEntity } from './entities/user-quiz.entity';
@@ -22,7 +23,7 @@ import { AuthModule } from '../auth/auth.module';
     UsersModule,
     AuthModule,
   ],
-  controllers: [QuizController],
+  controllers: [QuizController, QuizAdminController],
   providers: [QuizService],
   exports: [QuizService],
 })

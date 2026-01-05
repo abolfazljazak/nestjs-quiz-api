@@ -77,7 +77,7 @@ export class QuizService {
 
       const result = await this.quizRepository.findOne({
         where: { id: savedQuiz.id },
-        relations: ['answers'],
+        relations: ['answers', 'hints', 'owner'],
       });
 
       if (!result) {
@@ -93,22 +93,37 @@ export class QuizService {
     }
   }
 
-  async findAll(): Promise<QuizEntity[]> {
+  async findAllForAdmin(): Promise<QuizEntity[]> {
+    return await this.quizRepository.find({
+      relations: ['answers', 'hints', 'owner'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findAllForUser(): Promise<QuizEntity[]> {
     const quizzes = await this.quizRepository.find({
-      relations: ['answers', 'owner'],
+      relations: ['answers', 'hints', 'owner'],
       order: { createdAt: 'DESC' },
     });
 
     return quizzes.map((quiz) => {
       quiz.answers = quiz.answers.map((answer) => {
-        const { isCorrect, ...answerWithoutCorrect } = answer;
+        const { isCorrect, quizId, ...answerWithoutCorrect } = answer;
         return answerWithoutCorrect as AnswerEntity;
       });
+
+      if (quiz.hints && quiz.hints.length > 0) {
+        quiz.hints = quiz.hints.map((hint) => {
+          const { text, ...hintWithoutText } = hint;
+          return { ...hintWithoutText, text: null } as any;
+        });
+      }
+
       return quiz;
     });
   }
 
-  async findOne(id: string, userId?: string): Promise<QuizEntity> {
+  async findOneForAdmin(id: string): Promise<QuizEntity> {
     const quiz = await this.quizRepository.findOne({
       where: { id },
       relations: ['answers', 'hints', 'owner'],
@@ -118,36 +133,54 @@ export class QuizService {
       throw new NotFoundException('Quiz not found');
     }
 
-    if (userId) {
-      quiz.answers = quiz.answers.map((answer) => {
-        const { isCorrect, ...answerWithoutCorrect } = answer;
-        return answerWithoutCorrect as AnswerEntity;
-      });
+    return quiz;
+  }
 
-      const userQuiz = await this.userQuizRepository.findOne({
-        where: { userId, quizId: id },
-      });
+  async findOneForUser(id: string, userId: string): Promise<QuizEntity> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id },
+      relations: ['answers', 'hints', 'owner'],
+    });
 
-      if (quiz.hints && quiz.hints.length > 0) {
-        if (userQuiz?.purchasedHintIds && userQuiz.purchasedHintIds.length > 0) {
-          quiz.hints = quiz.hints.map((hint) => {
-            const isPurchased = userQuiz.purchasedHintIds?.includes(hint.id);
-            if (!isPurchased) {
-              const { text, ...hintWithoutText } = hint;
-              return { ...hintWithoutText, text: null } as any;
-            }
-            return hint;
-          });
-        } else {
-          quiz.hints = quiz.hints.map((hint) => {
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    quiz.answers = quiz.answers.map((answer) => {
+      const { isCorrect, quizId, ...answerWithoutCorrect } = answer;
+      return answerWithoutCorrect as AnswerEntity;
+    });
+
+    const userQuiz = await this.userQuizRepository.findOne({
+      where: { userId, quizId: id },
+    });
+
+    if (quiz.hints && quiz.hints.length > 0) {
+      if (userQuiz?.purchasedHintIds && userQuiz.purchasedHintIds.length > 0) {
+        quiz.hints = quiz.hints.map((hint) => {
+          const isPurchased = userQuiz.purchasedHintIds?.includes(hint.id);
+          if (!isPurchased) {
             const { text, ...hintWithoutText } = hint;
             return { ...hintWithoutText, text: null } as any;
-          });
-        }
+          }
+          return hint;
+        });
+      } else {
+        quiz.hints = quiz.hints.map((hint) => {
+          const { text, ...hintWithoutText } = hint;
+          return { ...hintWithoutText, text: null } as any;
+        });
       }
     }
 
     return quiz;
+  }
+
+  async findOne(id: string, userId?: string): Promise<QuizEntity> {
+    if (userId) {
+      return this.findOneForUser(id, userId);
+    }
+    return this.findOneForAdmin(id);
   }
 
   async update(id: string, updateQuizDto: UpdateQuizDto, ownerId: string): Promise<QuizEntity> {
@@ -203,7 +236,7 @@ export class QuizService {
 
       const result = await this.quizRepository.findOne({
         where: { id },
-        relations: ['answers'],
+        relations: ['answers', 'hints', 'owner'],
       });
 
       if (!result) {
