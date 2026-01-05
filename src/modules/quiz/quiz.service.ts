@@ -192,6 +192,8 @@ export class QuizService {
       throw new NotFoundException('Quiz not found');
     }
 
+    await this.userQuizRepository.delete({ quizId: id });
+
     await this.quizRepository.remove(quiz);
   }
 

@@ -27,7 +27,7 @@ export class UserQuizEntity {
   @Column({ name: 'quiz_id' })
   quizId: string;
 
-  @ManyToOne(() => QuizEntity)
+  @ManyToOne(() => QuizEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'quiz_id' })
   quiz: QuizEntity;
 
