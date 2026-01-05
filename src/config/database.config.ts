@@ -10,7 +10,7 @@ export const databaseConfig = (): TypeOrmModuleOptions => ({
   database: process.env.DB_NAME || 'quiz',
   entities: [join(__dirname, '..', '**', '*.entity.{ts,js}')],
   synchronize: process.env.NODE_ENV !== 'production',
-  logging: process.env.DB_LOGGING === 'true' || process.env.NODE_ENV === 'development',
+  logging: process.env.DB_LOGGING === 'true',
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
 
