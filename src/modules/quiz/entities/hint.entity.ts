@@ -4,6 +4,7 @@ import {
   ManyToOne,
   JoinColumn,
   PrimaryGeneratedColumn,
+  CreateDateColumn,
 } from 'typeorm';
 import { QuizEntity } from './quiz.entity';
 import { ResourceType } from '../enums/resource-type.enum';
@@ -40,5 +41,8 @@ export class HintEntity {
   })
   @JoinColumn({ name: 'quiz_id' })
   quiz: QuizEntity;
+
+  @CreateDateColumn()
+  createdAt: Date;
 }
 

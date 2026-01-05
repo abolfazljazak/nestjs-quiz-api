@@ -9,8 +9,10 @@ import {
   Min,
   IsBoolean,
   IsUUID,
+  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ResourceType } from '../enums/resource-type.enum';
 
 export class CreateAnswerDto {
   @ApiProperty({ example: 'Option 1' })
@@ -121,5 +123,86 @@ export class BuyHintResponseDto {
 
   @ApiProperty({ example: 50 })
   remainingAmount: number;
+}
+
+export class CreateHintDto {
+  @ApiProperty({ example: 'Hint 1' })
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty({ example: 'Think about basic addition' })
+  @IsString()
+  @IsNotEmpty()
+  text: string;
+
+  @ApiPropertyOptional({ example: 10 })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  price?: number;
+
+  @ApiProperty({ enum: ResourceType, example: ResourceType.COIN })
+  @IsEnum(ResourceType)
+  @IsNotEmpty()
+  resourceType: ResourceType;
+
+  @ApiProperty({ example: 10 })
+  @IsNumber()
+  @IsNotEmpty()
+  @Min(0)
+  amount: number;
+}
+
+export class UpdateHintDto {
+  @ApiPropertyOptional({ example: 'Hint 1' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ example: 'Think about basic addition' })
+  @IsString()
+  @IsOptional()
+  text?: string;
+
+  @ApiPropertyOptional({ example: 10 })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  price?: number;
+
+  @ApiPropertyOptional({ enum: ResourceType, example: ResourceType.COIN })
+  @IsEnum(ResourceType)
+  @IsOptional()
+  resourceType?: ResourceType;
+
+  @ApiPropertyOptional({ example: 10 })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  amount?: number;
+}
+
+export class HintResponseDto {
+  @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
+  id: string;
+
+  @ApiProperty({ example: 'Hint 1' })
+  name: string;
+
+  @ApiProperty({ example: 'Think about basic addition' })
+  text: string;
+
+  @ApiPropertyOptional({ example: 10 })
+  price?: number | null;
+
+  @ApiProperty({ enum: ResourceType, example: ResourceType.COIN })
+  resourceType: ResourceType;
+
+  @ApiProperty({ example: 10 })
+  amount: number;
+
+  @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
+  quizId: string;
 }
 

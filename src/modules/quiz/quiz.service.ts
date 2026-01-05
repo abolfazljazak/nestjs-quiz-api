@@ -11,7 +11,15 @@ import { AnswerEntity } from './entities/answer.entity';
 import { UserQuizEntity } from './entities/user-quiz.entity';
 import { HintEntity } from './entities/hint.entity';
 import { UserResourceEntity } from './entities/user-resource.entity';
-import { CreateQuizDto, UpdateQuizDto, AnswerQuizDto, BuyHintResponseDto } from './dto/quiz.dto';
+import {
+  CreateQuizDto,
+  UpdateQuizDto,
+  AnswerQuizDto,
+  BuyHintResponseDto,
+  CreateHintDto,
+  UpdateHintDto,
+  HintResponseDto,
+} from './dto/quiz.dto';
 
 @Injectable()
 export class QuizService {
@@ -364,6 +372,141 @@ export class QuizService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async createHint(quizId: string, createHintDto: CreateHintDto): Promise<HintResponseDto> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const hint = this.hintRepository.create({
+      name: createHintDto.name,
+      text: createHintDto.text,
+      price: createHintDto.price ?? null,
+      resourceType: createHintDto.resourceType,
+      amount: createHintDto.amount,
+      quizId,
+    });
+
+    const savedHint = await this.hintRepository.save(hint);
+
+    return {
+      id: savedHint.id,
+      name: savedHint.name,
+      text: savedHint.text,
+      price: savedHint.price,
+      resourceType: savedHint.resourceType,
+      amount: savedHint.amount,
+      quizId: savedHint.quizId,
+    };
+  }
+
+  async findAllHints(quizId: string): Promise<HintResponseDto[]> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const hints = await this.hintRepository.find({
+      where: { quizId },
+      order: { createdAt: 'ASC' },
+    });
+
+    return hints.map((hint) => ({
+      id: hint.id,
+      name: hint.name,
+      text: hint.text,
+      price: hint.price,
+      resourceType: hint.resourceType,
+      amount: hint.amount,
+      quizId: hint.quizId,
+    }));
+  }
+
+  async findOneHint(quizId: string, hintId: string): Promise<HintResponseDto> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const hint = await this.hintRepository.findOne({
+      where: { id: hintId, quizId },
+    });
+
+    if (!hint) {
+      throw new NotFoundException('Hint not found');
+    }
+
+    return {
+      id: hint.id,
+      name: hint.name,
+      text: hint.text,
+      price: hint.price,
+      resourceType: hint.resourceType,
+      amount: hint.amount,
+      quizId: hint.quizId,
+    };
+  }
+
+  async updateHint(quizId: string, hintId: string, updateHintDto: UpdateHintDto): Promise<HintResponseDto> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const hint = await this.hintRepository.findOne({
+      where: { id: hintId, quizId },
+    });
+
+    if (!hint) {
+      throw new NotFoundException('Hint not found');
+    }
+
+    Object.assign(hint, updateHintDto);
+    const updatedHint = await this.hintRepository.save(hint);
+
+    return {
+      id: updatedHint.id,
+      name: updatedHint.name,
+      text: updatedHint.text,
+      price: updatedHint.price,
+      resourceType: updatedHint.resourceType,
+      amount: updatedHint.amount,
+      quizId: updatedHint.quizId,
+    };
+  }
+
+  async removeHint(quizId: string, hintId: string): Promise<void> {
+    const quiz = await this.quizRepository.findOne({
+      where: { id: quizId },
+    });
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const hint = await this.hintRepository.findOne({
+      where: { id: hintId, quizId },
+    });
+
+    if (!hint) {
+      throw new NotFoundException('Hint not found');
+    }
+
+    await this.hintRepository.remove(hint);
   }
 }
 
