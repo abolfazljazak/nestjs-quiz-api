@@ -15,7 +15,7 @@ export function setupSwagger(app: INestApplication): void {
         description: 'Enter JWT token',
         in: 'header',
       },
-      'JWT-auth',
+      'Authorization',
     )
     .build();
 

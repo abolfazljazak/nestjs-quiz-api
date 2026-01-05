@@ -5,7 +5,8 @@ import {
 import * as argon2 from 'argon2';
 import { UsersService } from '../users/users.service';
 import { TokenService } from './token.service';
-import { RegisterDto, LoginDto, AuthResponseDto } from './dto/auth.dto';
+import { RegisterDto, LoginDto, AuthResponseDto, UserResponseDto } from './dto/auth.dto';
+import { UserEntity } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -65,8 +66,9 @@ export class AuthService {
     };
   }
 
-  async me(user: any) {
-    return user;
+  async me(user: UserEntity): Promise<UserResponseDto> {
+    const fullUser = await this.usersService.findOne(user.id);
+    return fullUser;
   }
 }
 
